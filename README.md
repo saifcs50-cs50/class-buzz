@@ -62,8 +62,13 @@ handles.
 - There is no settings screen. The calendar link is set over `adb`, which only debug builds accept, so a release
   build has no way to set it yet. The batch names are a constant in the code.
 - Subjects and the title format are hard-coded for one kind of coaching-class calendar.
-- I've only tested it on a Huawei Watch 3 and with JVM unit tests. The alarms, the notification prompt and the
-  full-screen countdown haven't been checked on a phone, and it hasn't been run on Wear OS.
+- I've tested it on a Huawei Watch 3, with JVM unit tests, and on an Android 17 phone (22 December 2026)
+  with made-up classes. On the phone the notification prompt appeared, the alarms fired within 0.1 s of their time
+  with the screen on and with it locked and off, and, with the full-screen permission allowed, the countdown opened
+  from a locked, dark screen.
+- Known problem, seen once on the phone: if an earlier countdown is still open, the next buzz can show the earlier
+  class.
+- It hasn't been tested on a phone with a real calendar or in deep idle, and it hasn't been run on Wear OS.
 
 ## Requirements
 
