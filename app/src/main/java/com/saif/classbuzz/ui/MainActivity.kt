@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.saif.classbuzz.BuildConfig
 import com.saif.classbuzz.ClassBuzz
 import com.saif.classbuzz.alarm.TestBuzz
 import com.saif.classbuzz.calendar.ClassEvent
@@ -31,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var hero: LinearLayout
     private lateinit var rows: LinearLayout
     private lateinit var updated: TextView
+    private lateinit var permissions: AlertPermissions
     private val density by lazy { resources.displayMetrics.density }
 
     private val tick = object : Runnable {
@@ -69,7 +71,16 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.BLACK)
             addView(column)
         })
-        if (savedInstanceState == null) runAdbCommand(intent)
+        permissions = AlertPermissions(this)
+        if (savedInstanceState == null) {
+            runAdbCommand(intent)
+            permissions.ask()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, names: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, names, grantResults)
+        permissions.onResult(requestCode, grantResults)
     }
 
     override fun onResume() {
@@ -137,8 +148,12 @@ class MainActivity : Activity() {
         setPadding(0, dp(4), 0, dp(4))
     }
 
-    /** Commands sent from the Mac with `am start ... --es <name> <value>`. */
+    /**
+     * Commands sent from the Mac with `am start ... --es <name> <value>`. Debug builds only: this activity is
+     * exported, so in a release build any other app could send them too.
+     */
     private fun runAdbCommand(intent: Intent) {
+        if (!BuildConfig.DEBUG) return
         intent.getStringExtra("calendar_url")?.let(::setLink)
         when (intent.getStringExtra("cmd")) {
             "testbuzz" -> {

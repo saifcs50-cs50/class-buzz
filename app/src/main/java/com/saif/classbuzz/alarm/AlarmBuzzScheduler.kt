@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import com.saif.classbuzz.log.EventLog
 import com.saif.classbuzz.sync.BuzzScheduling
 import com.saif.classbuzz.ui.MainActivity
 
@@ -14,7 +15,8 @@ class AlarmBuzzScheduler(private val context: Context) : BuzzScheduling {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
     override fun schedule(buzz: PlannedBuzz) {
-        setAt(context, buzz.triggerAt.toEpochMilli(), pendingIntent(context, buzz.key, buzz.uid))
+        val isAlarmClock = setAt(context, buzz.triggerAt.toEpochMilli(), pendingIntent(context, buzz.key, buzz.uid))
+        if (!isAlarmClock) EventLog.add(context, "buzz ${buzz.key} inexact")
     }
 
     override fun cancel(key: String) {

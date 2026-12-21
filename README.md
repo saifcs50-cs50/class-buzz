@@ -31,6 +31,11 @@ I started with plain exact alarms. Off the charger the watch held them until the
 93 s late. Alarm-clock alarms are the one kind power saving has to deliver on time, and with them the buzz came 0 s
 late, through Do Not Disturb.
 
+On Android 12 and newer, alarm-clock alarms need an exact-alarm permission, which the app declares. If Android still
+refuses one, the buzz falls back to an inexact alarm that can come late, and the event log records it as `inexact`.
+Android 13 and newer ask you to allow notifications the first time you open the app. On Android 14 and newer, if the
+full-screen countdown is blocked, the app offers once to open the setting for it.
+
 Alarms are put back after a restart or an app update. Some Huawei firmware never delivers the boot broadcast, so the
 app also checks the watch's boot count and re-arms everything the next time any part of it runs (opening the app is
 enough).
@@ -54,9 +59,11 @@ handles.
   appears only on its first date. That's fine for calendars where each class is its own event.
 - Only Google Calendar iCal links are accepted: `https://calendar.google.com/calendar/ical/...ics`.
 - If the calendar has no `X-WR-TIMEZONE`, times without a zone are read as `Asia/Kolkata`.
-- There is no settings screen. The calendar link is set over `adb`, and the batch names are a constant in the code.
+- There is no settings screen. The calendar link is set over `adb`, which only debug builds accept, so a release
+  build has no way to set it yet. The batch names are a constant in the code.
 - Subjects and the title format are hard-coded for one kind of coaching-class calendar.
-- I've only tested it on a Huawei Watch 3 and with JVM unit tests. It hasn't been run on other devices or on Wear OS.
+- I've only tested it on a Huawei Watch 3 and with JVM unit tests. The alarms, the notification prompt and the
+  full-screen countdown haven't been checked on a phone, and it hasn't been run on Wear OS.
 
 ## Requirements
 
@@ -88,17 +95,17 @@ Install the APK with `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 developer options and `adb` over Wi-Fi turned on; the exact steps depend on the firmware, so check Huawei's
 documentation.
 
-Then send your calendar's iCal address to the app:
+Then send your calendar's iCal address to the app (debug builds only, like the one above):
 
 ```bash
 adb shell am start -n com.saif.classbuzz/.ui.MainActivity --es calendar_url "<your iCal address ending in .ics>"
 ```
 
 Treat that address like a password: Google's "secret address in iCal format" lets anyone who has it read the
-calendar. Class Buzz keeps it only in its private app storage and logs just the last 12 characters. Never put it in a
-commit, an issue or a screenshot.
+calendar. Class Buzz keeps it only in its private app storage, leaves it out of Android backups and logs just the last
+12 characters. Never put it in a commit, an issue or a screenshot.
 
-Useful commands for debug builds:
+These also work only in debug builds:
 
 ```bash
 adb shell am start -n com.saif.classbuzz/.ui.MainActivity --es cmd refresh                  # download now
@@ -112,9 +119,11 @@ adb shell run-as com.saif.classbuzz cat shared_prefs/class_buzz_log.xml         
 |---|---|
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Download the calendar feed |
 | `VIBRATE` | The buzz |
-| `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS` | The full-screen countdown and the stale-calendar warning |
+| `USE_EXACT_ALARM` (Android 13+), `SCHEDULE_EXACT_ALARM` (Android 12 only) | Alarm-clock alarms, so a buzz isn't held back by power saving |
+| `POST_NOTIFICATIONS` | The buzz notification and the stale-calendar warning; asked for on Android 13+ |
+| `USE_FULL_SCREEN_INTENT` | The full-screen countdown |
 | `RECEIVE_BOOT_COMPLETED` | Put alarms back after a restart or app update |
-| `ACCESS_NOTIFICATION_POLICY` | Used to log the Do Not Disturb state when a buzz fires |
+| `ACCESS_NOTIFICATION_POLICY` | If you grant Do Not Disturb access in Settings, buzz notifications can get through it. The app never asks for this and logs whether it's on |
 
 The app has no accounts or analytics, and it only talks to the calendar address you give it.
 

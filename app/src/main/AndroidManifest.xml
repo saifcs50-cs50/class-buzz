@@ -4,12 +4,19 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Alarm-clock alarms need one of these from Android 12 on: the first covers 12 and 12L, the second 13+. -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
+    <!-- No backup: the saved calendar link is a secret and must stay on the device. -->
     <application
+        android:allowBackup="false"
         android:icon="@android:drawable/ic_lock_idle_alarm"
         android:label="Class Buzz"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
