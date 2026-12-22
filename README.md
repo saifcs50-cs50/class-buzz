@@ -1,5 +1,7 @@
 # Class Buzz
 
+[![test](https://github.com/saifcs50-cs50/class-buzz/actions/workflows/test.yml/badge.svg)](https://github.com/saifcs50-cs50/class-buzz/actions/workflows/test.yml)
+
 The calendar sync built into my Huawei Watch 3 didn't show my Google Calendar, even with sync turned on, so I wrote
 this Android app. It downloads the calendar by itself and buzzes your wrist (or phone) 5 minutes before each class.
 
